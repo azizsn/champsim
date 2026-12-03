@@ -272,6 +272,7 @@ bool CACHE::try_hit(const tag_lookup_type& handle_pkt)
 
   if (hit) {
     sim_stats.hits.increment(std::pair{handle_pkt.type, handle_pkt.cpu});
+    observe_replacement_access(handle_pkt, true);
 
     response_type response{handle_pkt.address, handle_pkt.v_address, way->data, metadata_thru, handle_pkt.instr_depend_on_me};
     for (auto* ret : handle_pkt.to_return) {
@@ -369,6 +370,7 @@ bool CACHE::handle_miss(const tag_lookup_type& handle_pkt)
   }
 
   sim_stats.misses.increment(std::pair{handle_pkt.type, handle_pkt.cpu});
+  observe_replacement_access(handle_pkt, false);
 
   return true;
 }
@@ -386,6 +388,7 @@ bool CACHE::handle_write(const tag_lookup_type& handle_pkt)
   inflight_fills.push_back(to_allocate);
 
   sim_stats.misses.increment(std::pair{handle_pkt.type, handle_pkt.cpu});
+  observe_replacement_access(handle_pkt, false);
 
   return true;
 }
@@ -828,6 +831,13 @@ void CACHE::impl_replacement_cache_fill(uint32_t triggering_cpu, long set, long 
                                         champsim::address victim_addr, access_type type) const
 {
   repl_module_pimpl->impl_replacement_cache_fill(triggering_cpu, set, way, full_addr, ip, victim_addr, type);
+}
+
+void CACHE::observe_replacement_access(const tag_lookup_type& request, bool hit) const
+{
+  if (!warmup) {
+    repl_module_pimpl->impl_replacement_access(request.cpu, request.address, request.type, hit);
+  }
 }
 
 void CACHE::impl_replacement_final_stats() const { repl_module_pimpl->impl_replacement_final_stats(); }

@@ -248,6 +248,7 @@ public:
                                                champsim::address victim_addr, access_type type, bool hit) = 0;
     virtual void impl_replacement_cache_fill(uint32_t triggering_cpu, long set, long way, champsim::address full_addr, champsim::address ip,
                                              champsim::address victim_addr, access_type type) = 0;
+    virtual void impl_replacement_access(uint32_t triggering_cpu, champsim::address physical_address, access_type type, bool hit) = 0;
     virtual void impl_replacement_final_stats() = 0;
   };
 
@@ -289,6 +290,7 @@ public:
                                        champsim::address victim_addr, access_type type, bool hit) final;
     void impl_replacement_cache_fill(uint32_t triggering_cpu, long set, long way, champsim::address full_addr, champsim::address ip,
                                      champsim::address victim_addr, access_type type) final;
+    void impl_replacement_access(uint32_t triggering_cpu, champsim::address physical_address, access_type type, bool hit) final;
     void impl_replacement_final_stats() final;
   };
 
@@ -312,6 +314,7 @@ public:
                                      champsim::address victim_addr, access_type type, bool hit) const;
   void impl_replacement_cache_fill(uint32_t triggering_cpu, long set, long way, champsim::address full_addr, champsim::address ip,
                                    champsim::address victim_addr, access_type type) const;
+  void observe_replacement_access(const tag_lookup_type& request, bool hit) const;
   void impl_replacement_final_stats() const;
   // NOLINTEND(readability-make-member-function-const)
 
@@ -513,6 +516,18 @@ void CACHE::replacement_module_model<Rs...>::impl_replacement_cache_fill(uint32_
 
     else
       impl_update_replacement_state(triggering_cpu, set, way, full_addr, ip, victim_addr, type, false);
+  };
+
+  std::apply([&](auto&... r) { (..., process_one(r)); }, intern_);
+}
+
+template <typename... Rs>
+void CACHE::replacement_module_model<Rs...>::impl_replacement_access(uint32_t triggering_cpu, champsim::address physical_address, access_type type, bool hit)
+{
+  [[maybe_unused]] auto process_one = [&](auto& r) {
+    using champsim::modules::replacement;
+    if constexpr (replacement::has_access<decltype(r), uint32_t, champsim::address, access_type, bool>)
+      r.replacement_access(triggering_cpu, physical_address, type, hit);
   };
 
   std::apply([&](auto&... r) { (..., process_one(r)); }, intern_);
