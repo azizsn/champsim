@@ -9,5 +9,9 @@ dram_stats operator-(dram_stats lhs, dram_stats rhs)
   lhs.RQ_ROW_BUFFER_HIT -= rhs.RQ_ROW_BUFFER_HIT;
   lhs.RQ_ROW_BUFFER_MISS -= rhs.RQ_ROW_BUFFER_MISS;
   lhs.WQ_FULL -= rhs.WQ_FULL;
+  lhs.read_transfers -= rhs.read_transfers;
+  lhs.write_transfers -= rhs.write_transfers;
+  lhs.read_bytes -= rhs.read_bytes;
+  lhs.write_bytes -= rhs.write_bytes;
   return lhs;
 }

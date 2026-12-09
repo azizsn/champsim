@@ -151,6 +151,16 @@ long DRAM_CHANNEL::finish_dbus_request()
       ret->push_back(response);
     }
 
+    // Write mode can change while a transfer is in flight. Use the direction latched at launch.
+    const auto bytes = static_cast<uint64_t>(channel_width.count()) * address_mapping.prefetch_size;
+    if (active_write) {
+      ++sim_stats.write_transfers;
+      sim_stats.write_bytes += bytes;
+    } else {
+      ++sim_stats.read_transfers;
+      sim_stats.read_bytes += bytes;
+    }
+
     active_request->valid = false;
 
     active_request->pkt->reset();
@@ -260,6 +270,7 @@ long DRAM_CHANNEL::populate_dbus()
       auto bankgroup_ready_time = bankgroup_readytime[op_bankgroup];
 
       active_request = iter_next_process;
+      active_write = write_mode;
 
       // set return time. Incur penalty if bankgroup is on cooldown
       if (bankgroup_ready_time > current_time)

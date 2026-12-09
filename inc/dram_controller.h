@@ -147,6 +147,7 @@ struct DRAM_CHANNEL final : public champsim::operable {
   std::size_t bankgroup_request_index(champsim::address addr) const;
 
   bool write_mode = false;
+  bool active_write = false;
   champsim::chrono::clock::time_point dbus_cycle_available{};
 
   std::size_t refresh_row = 0;

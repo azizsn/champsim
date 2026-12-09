@@ -47,6 +47,7 @@ void to_json(nlohmann::json& j, const CACHE::stats_type& stats)
   using fill_value_type = typename decltype(stats.fill)::value_type;
 
   std::map<std::string, nlohmann::json> statsmap;
+  statsmap.emplace("write is demand", stats.write_is_demand);
   statsmap.emplace("prefetch requested", stats.pf_requested);
   statsmap.emplace("prefetch issued", stats.pf_issued);
   statsmap.emplace("useful prefetch", stats.pf_useful);
@@ -81,7 +82,11 @@ void to_json(nlohmann::json& j, const DRAM_CHANNEL::stats_type stats)
                      {"WQ ROW_BUFFER_HIT", stats.WQ_ROW_BUFFER_HIT},
                      {"WQ ROW_BUFFER_MISS", stats.WQ_ROW_BUFFER_MISS},
                      {"AVG DBUS CONGESTED CYCLE", (std::ceil(stats.dbus_cycle_congested) / std::ceil(stats.dbus_count_congested))},
-                     {"REFRESHES ISSUED", stats.refresh_cycles}};
+                     {"REFRESHES ISSUED", stats.refresh_cycles},
+                     {"read transfers", stats.read_transfers},
+                     {"write transfers", stats.write_transfers},
+                     {"read bytes", stats.read_bytes},
+                     {"write bytes", stats.write_bytes}};
 }
 
 namespace champsim
@@ -103,6 +108,7 @@ void to_json(nlohmann::json& j, const champsim::phase_stats stats)
   }
 
   std::map<std::string, nlohmann::json> statsmap{{"name", stats.name}, {"traces", stats.trace_names}};
+  statsmap.emplace("elapsed picoseconds", stats.elapsed_picoseconds);
   statsmap.emplace("roi", roi_stats);
   statsmap.emplace("sim", sim_stats);
   j = statsmap;

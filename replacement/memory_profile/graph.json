@@ -1,0 +1,8 @@
+{
+  "L1D": {
+    "replacement": "memory_profile"
+  },
+  "LLC": {
+    "replacement": "memory_profile"
+  }
+}

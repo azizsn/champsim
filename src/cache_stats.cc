@@ -12,6 +12,7 @@ cache_stats operator-(cache_stats lhs, cache_stats rhs)
   result.hits = lhs.hits - rhs.hits;
   result.misses = lhs.misses - rhs.misses;
 
+  result.write_is_demand = lhs.write_is_demand;
   result.total_miss_latency_cycles = lhs.total_miss_latency_cycles - rhs.total_miss_latency_cycles;
   return result;
 }

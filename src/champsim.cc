@@ -82,6 +82,8 @@ phase_stats do_phase(const phase_info& phase, environment& env, std::vector<trac
   std::vector<double> livelock_threshold{0.01, 0.02, 0.05};
   std::vector<uint64_t> livelock_instr(std::size(env.cpu_view()), 0);
 
+  const auto phase_start = global_clock.now();
+
   // Perform phase
   int stalled_cycle{0};
   std::vector<bool> phase_complete(std::size(env.cpu_view()), false);
@@ -159,6 +161,7 @@ phase_stats do_phase(const phase_info& phase, environment& env, std::vector<trac
 
   phase_stats stats;
   stats.name = phase.name;
+  stats.elapsed_picoseconds = (global_clock.now() - phase_start).count();
 
   for (std::size_t i = 0; i < std::size(trace_index); ++i) {
     stats.trace_names.push_back(trace_names.at(trace_index.at(i)));

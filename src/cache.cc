@@ -836,7 +836,7 @@ void CACHE::impl_replacement_cache_fill(uint32_t triggering_cpu, long set, long 
 void CACHE::observe_replacement_access(const tag_lookup_type& request, bool hit) const
 {
   if (!warmup) {
-    repl_module_pimpl->impl_replacement_access(request.cpu, request.address, request.type, hit);
+    repl_module_pimpl->impl_replacement_access(request.cpu, request.address, request.v_address, request.type, hit);
   }
 }
 
@@ -855,6 +855,8 @@ void CACHE::begin_phase()
 
   new_roi_stats.name = NAME;
   new_sim_stats.name = NAME;
+  new_roi_stats.write_is_demand = match_offset_bits;
+  new_sim_stats.write_is_demand = match_offset_bits;
 
   roi_stats = new_roi_stats;
   sim_stats = new_sim_stats;

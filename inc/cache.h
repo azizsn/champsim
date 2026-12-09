@@ -248,7 +248,8 @@ public:
                                                champsim::address victim_addr, access_type type, bool hit) = 0;
     virtual void impl_replacement_cache_fill(uint32_t triggering_cpu, long set, long way, champsim::address full_addr, champsim::address ip,
                                              champsim::address victim_addr, access_type type) = 0;
-    virtual void impl_replacement_access(uint32_t triggering_cpu, champsim::address physical_address, access_type type, bool hit) = 0;
+    virtual void impl_replacement_access(uint32_t triggering_cpu, champsim::address physical_address, champsim::address virtual_address,
+                                         access_type type, bool hit) = 0;
     virtual void impl_replacement_final_stats() = 0;
   };
 
@@ -290,7 +291,8 @@ public:
                                        champsim::address victim_addr, access_type type, bool hit) final;
     void impl_replacement_cache_fill(uint32_t triggering_cpu, long set, long way, champsim::address full_addr, champsim::address ip,
                                      champsim::address victim_addr, access_type type) final;
-    void impl_replacement_access(uint32_t triggering_cpu, champsim::address physical_address, access_type type, bool hit) final;
+    void impl_replacement_access(uint32_t triggering_cpu, champsim::address physical_address, champsim::address virtual_address,
+                                 access_type type, bool hit) final;
     void impl_replacement_final_stats() final;
   };
 
@@ -522,11 +524,14 @@ void CACHE::replacement_module_model<Rs...>::impl_replacement_cache_fill(uint32_
 }
 
 template <typename... Rs>
-void CACHE::replacement_module_model<Rs...>::impl_replacement_access(uint32_t triggering_cpu, champsim::address physical_address, access_type type, bool hit)
+void CACHE::replacement_module_model<Rs...>::impl_replacement_access(uint32_t triggering_cpu, champsim::address physical_address,
+                                                                      champsim::address virtual_address, access_type type, bool hit)
 {
   [[maybe_unused]] auto process_one = [&](auto& r) {
     using champsim::modules::replacement;
-    if constexpr (replacement::has_access<decltype(r), uint32_t, champsim::address, access_type, bool>)
+    if constexpr (replacement::has_access<decltype(r), uint32_t, champsim::address, champsim::address, access_type, bool>)
+      r.replacement_access(triggering_cpu, physical_address, virtual_address, type, hit);
+    else if constexpr (replacement::has_access<decltype(r), uint32_t, champsim::address, access_type, bool>)
       r.replacement_access(triggering_cpu, physical_address, type, hit);
   };
 

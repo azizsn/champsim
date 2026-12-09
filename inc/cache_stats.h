@@ -24,6 +24,7 @@ struct cache_stats {
   champsim::stats::event_counter<std::pair<access_type, std::remove_cv_t<decltype(NUM_CPUS)>>> fill = {};
 
   long total_miss_latency_cycles{};
+  bool write_is_demand = false;
 };
 
 cache_stats operator-(cache_stats lhs, cache_stats rhs);
